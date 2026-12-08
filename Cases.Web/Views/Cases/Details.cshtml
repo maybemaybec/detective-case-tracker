@@ -1,0 +1,46 @@
+@model CaseDetails
+@{
+    var item = Model.Item;
+    var isClosed = item.Status == CaseStatus.Closed;
+    ViewData["Heading"] = item.Title;
+}
+
+<h2 id="title">@item.Title</h2>
+<p>@item.Description</p>
+<dl class="row">
+    <dt class="col-sm-3">Статус</dt>
+    <dd class="col-sm-9" id="status">@item.Status.Title()</dd>
+    <dt class="col-sm-3">Детектив</dt>
+    <dd class="col-sm-9" id="detective">@(item.Detective?.Name ?? "Не призначено")</dd>
+    <dt class="col-sm-3">Відкрито</dt>
+    <dd class="col-sm-9">@item.OpenedAt.ToString("dd.MM.yyyy")</dd>
+    @if (item.ClosedAt is { } closedAt)
+    {
+        <dt class="col-sm-3">Закрито</dt>
+        <dd class="col-sm-9">@closedAt.ToString("dd.MM.yyyy")</dd>
+    }
+</dl>
+
+@if (!isClosed)
+{
+    <div class="d-flex gap-2 mb-4">
+        <form method="post" asp-action="Assign" asp-route-id="@item.Id" class="d-flex gap-2">
+            <select name="detectiveId" id="detectiveId" class="form-select">
+                @foreach (var detective in Model.Detectives)
+                {
+                    <option value="@detective.Id">@detective.Name</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline-primary" id="assign">Призначити</button>
+        </form>
+        <form method="post" asp-action="Close" asp-route-id="@item.Id">
+            <button type="submit" class="btn btn-outline-success" id="close-case">Закрити справу</button>
+        </form>
+        <a class="btn btn-outline-secondary" id="edit-case" asp-action="Edit" asp-route-id="@item.Id">Редагувати</a>
+    </div>
+}
+<a class="btn btn-outline-danger mb-4" id="delete-case" asp-action="Delete" asp-route-id="@item.Id">Видалити</a>
+
+<partial name="_Items" model="@(new ItemList("Підозрювані", "Suspects", item.Id, isClosed, item.Suspects))" />
+<partial name="_Items" model="@(new ItemList("Докази", "Evidence", item.Id, isClosed, item.Evidence))" />
+<partial name="_Items" model="@(new ItemList("Свідки", "Witnesses", item.Id, isClosed, item.Witnesses))" />

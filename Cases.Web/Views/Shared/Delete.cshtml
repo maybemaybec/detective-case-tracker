@@ -1,0 +1,12 @@
+@model Entity
+@{
+    ViewData["Heading"] = "Видалення";
+}
+
+<h2>Видалити «@Model.Label»?</h2>
+
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly" class="text-danger" id="delete-error"></div>
+    <button type="submit" class="btn btn-danger" id="confirm">Видалити</button>
+    <a class="btn btn-secondary" href="javascript:history.back()">Скасувати</a>
+</form>

@@ -1,0 +1,25 @@
+@model ItemList
+
+<h4>@Model.Title</h4>
+@if (!Model.IsClosed)
+{
+    <a class="btn btn-sm btn-primary mb-2" id="add-@Model.Controller" asp-controller="@Model.Controller" asp-action="Create" asp-route-caseId="@Model.CaseId">Додати</a>
+}
+<table class="table table-sm mb-4" id="list-@Model.Controller">
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.Label</td>
+                <td>@item.Info</td>
+                <td class="text-end">
+                    @if (!Model.IsClosed)
+                    {
+                        <a class="edit" asp-controller="@Model.Controller" asp-action="Edit" asp-route-id="@item.Id">Редагувати</a>
+                        <a class="delete text-danger" asp-controller="@Model.Controller" asp-action="Delete" asp-route-id="@item.Id">Видалити</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,28 @@
+@model List<Detective>
+@{
+    ViewData["Heading"] = "Детективи";
+}
+
+<h2>Детективи</h2>
+<a class="btn btn-primary mb-3" id="create" asp-action="Create">Новий детектив</a>
+
+<table class="table" id="detectives">
+    <thead>
+        <tr><th>Ім'я</th><th>Звання</th><th>Стаж</th><th>Активні справи</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Rank</td>
+                <td>@item.Experience</td>
+                <td>@item.Cases.Count(c => c.Status != CaseStatus.Closed)</td>
+                <td class="text-end">
+                    <a class="edit" asp-action="Edit" asp-route-id="@item.Id">Редагувати</a>
+                    <a class="delete text-danger" asp-action="Delete" asp-route-id="@item.Id">Видалити</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

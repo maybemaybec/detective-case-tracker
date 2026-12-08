@@ -1,0 +1,32 @@
+@model object
+@{
+    var entity = (Entity)Model;
+    var isNew = entity.Id == 0;
+    var fields = ViewData.ModelMetadata.Properties.Where(p => p.ShowForEdit && !p.IsReadOnly && !p.IsComplexType);
+    ViewData["Heading"] = isNew ? "Створення" : "Редагування";
+}
+
+<h2>@ViewData["Heading"]</h2>
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" name="Id" value="@entity.Id" />
+    @if (Model is CaseItem item)
+    {
+        <input type="hidden" name="CaseId" value="@item.CaseId" />
+    }
+    @foreach (var field in fields)
+    {
+        <div class="mb-3">
+            <label class="form-label" for="@field.PropertyName">@field.GetDisplayName()</label>
+            @Html.Editor(field.PropertyName, new { htmlAttributes = new { @class = "form-control" } })
+            <span class="text-danger" data-valmsg-for="@field.PropertyName" data-valmsg-replace="true"></span>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary" id="save">Зберегти</button>
+    <a class="btn btn-secondary" href="javascript:history.back()">Скасувати</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
